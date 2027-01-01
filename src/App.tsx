@@ -51,6 +51,7 @@ import { TransferModal } from './components/TransferModal';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { Toast, type ToastMessage } from './components/Toast';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { TextEditorView } from './components/TextEditorView';
 
 type PendingConfirm =
   | { kind: 'delete-record'; record: PersonRecord }
@@ -69,6 +70,7 @@ export default function App() {
   const [records, setRecords] = useState<PersonRecord[]>([]);
   const [groups, setGroups] = useState<GroupItem[]>([]);
 
+  const [activeSection, setActiveSection] = useState<'directory' | 'editor'>('directory');
   const [activeFilter, setActiveFilter] = useState<FilterKey>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOption, setSortOption] = useState<SortOption>('createdDesc');
@@ -245,6 +247,7 @@ export default function App() {
         rec.firstNameKana,
         `${rec.lastNameKana}${rec.firstNameKana}`,
         `${rec.lastNameKana} ${rec.firstNameKana}`,
+        rec.email ?? '',
         effectiveGroupNamesText,
         rec.memo,
       ]
@@ -408,8 +411,13 @@ export default function App() {
         groupCounts={groupCounts}
         totalCount={records.length}
         ungroupedCount={ungroupedCount}
+        activeSection={activeSection}
         activeFilter={activeFilter}
-        onSelectFilter={setActiveFilter}
+        onSelectFilter={(filter) => {
+          setActiveSection('directory');
+          setActiveFilter(filter);
+        }}
+        onSelectEditor={() => setActiveSection('editor')}
         onCreateGroup={(name, parentId) => {
           handleCreateGroup(name, parentId);
         }}
@@ -443,7 +451,11 @@ export default function App() {
               <Menu className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-1.5 min-w-0">
-              {activeViewPath.length > 1 ? (
+              {activeSection === 'editor' ? (
+                <h1 className="text-[18px] font-semibold tracking-tight text-[#1D1B22] dark:text-[#F4F2F8] truncate">
+                  テキスト置換
+                </h1>
+              ) : activeViewPath.length > 1 ? (
                 <nav
                   aria-label="階層パス"
                   className="flex items-center gap-1.5 min-w-0 text-[16px] sm:text-[18px]"
@@ -483,9 +495,11 @@ export default function App() {
                 </h1>
               )}
             </div>
-            <span className="font-mono text-[12px] tabular-nums text-[#7C7689] dark:text-[#8E889F] shrink-0">
-              {filteredRecords.length} 件
-            </span>
+            {activeSection === 'directory' && (
+              <span className="font-mono text-[12px] tabular-nums text-[#7C7689] dark:text-[#8E889F] shrink-0">
+                {filteredRecords.length} 件
+              </span>
+            )}
           </div>
 
           <button
@@ -500,19 +514,29 @@ export default function App() {
 
         {/* Workspace */}
         <main className="flex-1 px-4 sm:px-8 py-6 max-w-[1200px] w-full mx-auto space-y-5">
-          {/* Toolbar */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="relative flex-1 min-w-0">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#857F94] dark:text-[#7E7890] pointer-events-none" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="氏名・ふりがな・ID・所属・メモで検索（ / ）"
-                className="w-full pl-10 pr-9 py-2.5 rounded-lg border border-[#E0DCE8] dark:border-[#2A2634] bg-white dark:bg-[#18161F] text-[13.5px] text-[#1D1B22] dark:text-[#F0EEF5] placeholder:text-[#9892A6] dark:placeholder:text-[#666078] focus:border-[#705E97] focus:ring-2 focus:ring-[#705E97]/18 focus:outline-none transition-colors"
-                aria-label="検索"
-              />
+          {activeSection === 'editor' ? (
+            <TextEditorView
+              records={records}
+              onNotify={showToast}
+              onOpenCreatePerson={() =>
+                setDrawerState({ open: true, mode: 'create', record: null })
+              }
+            />
+          ) : (
+            <>
+              {/* Toolbar */}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="relative flex-1 min-w-0">
+                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#857F94] dark:text-[#7E7890] pointer-events-none" />
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="氏名・ふりがな・メール・ID・所属・メモで検索（ / ）"
+                    className="w-full pl-10 pr-9 py-2.5 rounded-lg border border-[#E0DCE8] dark:border-[#2A2634] bg-white dark:bg-[#18161F] text-[13.5px] text-[#1D1B22] dark:text-[#F0EEF5] placeholder:text-[#9892A6] dark:placeholder:text-[#666078] focus:border-[#705E97] focus:ring-2 focus:ring-[#705E97]/18 focus:outline-none transition-colors"
+                    aria-label="検索"
+                  />
               {searchQuery && (
                 <button
                   type="button"
@@ -697,6 +721,11 @@ export default function App() {
                                     {fullKana}
                                   </div>
                                 )}
+                                {rec.email && (
+                                  <div className="font-mono text-[11px] text-[#7F798F] dark:text-[#8E889F] truncate">
+                                    {rec.email}
+                                  </div>
+                                )}
                               </div>
                             </div>
                           </td>
@@ -798,6 +827,12 @@ export default function App() {
                       </button>
                     </div>
 
+                    {rec.email && (
+                      <div className="font-mono text-[11.5px] text-[#736D82] dark:text-[#9690A6] truncate">
+                        {rec.email}
+                      </div>
+                    )}
+
                     <div className="text-[12px] text-[#666173] dark:text-[#9D97AD] truncate min-h-[18px]">
                       {groupLabel || '所属なし'}
                     </div>
@@ -805,6 +840,8 @@ export default function App() {
                 );
               })}
             </div>
+          )}
+            </>
           )}
         </main>
       </div>

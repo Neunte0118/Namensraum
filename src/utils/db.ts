@@ -53,8 +53,12 @@ export async function loadAllData(): Promise<{ records: PersonRecord[]; groups: 
       parentId: typeof g.parentId === 'string' && g.parentId ? g.parentId : null,
     }))
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const normalizedRecords: PersonRecord[] = (records ?? []).map((r) => ({
+    ...r,
+    email: typeof r.email === 'string' ? r.email : '',
+  }));
   return {
-    records: records ?? [],
+    records: normalizedRecords,
     groups: normalizedGroups,
   };
 }

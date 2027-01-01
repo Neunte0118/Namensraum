@@ -7,6 +7,9 @@ import {
   FileSpreadsheet,
   AlertCircle,
   CheckCircle2,
+  Terminal,
+  Copy,
+  Check,
 } from 'lucide-react';
 import type {
   GroupItem,
@@ -40,6 +43,28 @@ export function TransferModal({
   const [importError, setImportError] = useState<string | null>(null);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [importMode, setImportMode] = useState<ImportMode>('merge-skip');
+  const [showCliHelp, setShowCliHelp] = useState(false);
+  const [cliCopied, setCliCopied] = useState(false);
+
+  const cliExample =
+    'npm run cli -- add --last 山田 --first 太郎 --last-kana やまだ --first-kana たろう --email yamada@example.com --group "開発部/フロントエンド"';
+
+  const handleCopyCli = async () => {
+    try {
+      await navigator.clipboard.writeText(cliExample);
+    } catch {
+      const el = document.createElement('textarea');
+      el.value = cliExample;
+      el.style.position = 'fixed';
+      el.style.opacity = '0';
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+    }
+    setCliCopied(true);
+    setTimeout(() => setCliCopied(false), 1800);
+  };
 
   const processFile = async (file: File) => {
     setImportError(null);
@@ -324,6 +349,43 @@ export function TransferModal({
                       インポートを実行
                     </button>
                   </div>
+                </div>
+              )}
+              {!preview && (
+                <div className="pt-1 border-t border-[#ECE9F2] dark:border-[#262330]">
+                  <button
+                    type="button"
+                    onClick={() => setShowCliHelp((v) => !v)}
+                    className="inline-flex items-center gap-1.5 text-[12px] text-[#6B6678] dark:text-[#9892A8] hover:text-[#59487E] dark:hover:text-[#C5B7E3] transition-colors"
+                  >
+                    <Terminal className="w-3.5 h-3.5" />
+                    <span>CLIからJSONに追加する手順</span>
+                  </button>
+                  {showCliHelp && (
+                    <div className="mt-2.5 p-3 rounded-lg border border-[#E4E1EB] dark:border-[#2C2836] bg-[#FAF9FC] dark:bg-[#131218] space-y-2">
+                      <p className="text-[11.5px] leading-relaxed text-[#6B6678] dark:text-[#9892A8]">
+                        リポジトリの CLI で <code className="font-mono">namensraum_backup.json</code> にレコードを追加し、この画面から取り込めます（<code className="font-mono">/</code> 区切りで階層グループも自動作成されます）。
+                      </p>
+                      <div className="flex items-start gap-2 p-2 rounded bg-[#F1EFF6] dark:bg-[#1C1A24]">
+                        <code className="flex-1 min-w-0 font-mono text-[11px] text-[#3C3352] dark:text-[#D9D0ED] break-all">
+                          {cliExample}
+                        </code>
+                        <button
+                          type="button"
+                          onClick={() => void handleCopyCli()}
+                          className="p-1 rounded text-[#6B6678] hover:text-[#4B3B6E] dark:hover:text-[#DFD5F5] shrink-0"
+                          title="コマンドをコピー"
+                          aria-label="コマンドをコピー"
+                        >
+                          {cliCopied ? (
+                            <Check className="w-3.5 h-3.5 text-[#705E97] dark:text-[#B5A5D6]" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

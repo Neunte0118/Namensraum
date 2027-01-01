@@ -53,6 +53,7 @@ export function PersonDrawer({
   const [firstName, setFirstName] = useState(initialRecord?.firstName ?? '');
   const [lastNameKana, setLastNameKana] = useState(initialRecord?.lastNameKana ?? '');
   const [firstNameKana, setFirstNameKana] = useState(initialRecord?.firstNameKana ?? '');
+  const [email, setEmail] = useState(initialRecord?.email ?? '');
   const [photoDataUrl, setPhotoDataUrl] = useState<string | null>(
     initialRecord?.photoDataUrl ?? null
   );
@@ -89,6 +90,7 @@ export function PersonDrawer({
     setFirstName(initialRecord?.firstName ?? '');
     setLastNameKana(initialRecord?.lastNameKana ?? '');
     setFirstNameKana(initialRecord?.firstNameKana ?? '');
+    setEmail(initialRecord?.email ?? '');
     setPhotoDataUrl(initialRecord?.photoDataUrl ?? null);
     setSelectedGroupIds(initialRecord?.groupIds ?? []);
     setMemo(initialRecord?.memo ?? '');
@@ -170,8 +172,13 @@ export function PersonDrawer({
     e.preventDefault();
     const ln = lastName.trim();
     const fn = firstName.trim();
+    const trimmedEmail = email.trim();
     if (!ln && !fn) {
       setError('姓または名のいずれかを入力してください。');
+      return;
+    }
+    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setError('メールアドレスの形式が正しくありません。');
       return;
     }
 
@@ -184,6 +191,7 @@ export function PersonDrawer({
       firstName: fn,
       lastNameKana: lastNameKana.trim(),
       firstNameKana: firstNameKana.trim(),
+      email: trimmedEmail,
       photoDataUrl,
       groupIds: selectedGroupIds.filter((id) => validGroupSet.has(id)),
       memo,
@@ -409,6 +417,23 @@ export function PersonDrawer({
                     className="w-full px-3.5 py-2.5 rounded-lg border border-[#DDD9E6] dark:border-[#302C3C] bg-white dark:bg-[#131218] text-[14px] text-[#1D1B22] dark:text-[#F2F0F7] placeholder:text-[#A49EB3] dark:placeholder:text-[#5F5A6E] focus:border-[#705E97] focus:ring-2 focus:ring-[#705E97]/20 focus:outline-none transition-colors"
                   />
                 </div>
+              </div>
+              <div className="space-y-1.5 pt-0.5">
+                <label htmlFor="email" className="block text-[12px] text-[#6B6678] dark:text-[#9892A8]">
+                  メールアドレス（任意）
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  maxLength={254}
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (error) setError(null);
+                  }}
+                  placeholder="taro.yamada@example.com"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#DDD9E6] dark:border-[#302C3C] bg-white dark:bg-[#131218] text-[13.5px] font-mono text-[#1D1B22] dark:text-[#F2F0F7] placeholder:font-sans placeholder:text-[#A49EB3] dark:placeholder:text-[#5F5A6E] focus:border-[#705E97] focus:ring-2 focus:ring-[#705E97]/20 focus:outline-none transition-colors"
+                />
               </div>
             </fieldset>
 

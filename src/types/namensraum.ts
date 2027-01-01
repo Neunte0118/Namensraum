@@ -11,6 +11,7 @@ export interface PersonRecord {
   firstName: string; // 名（漢字）
   lastNameKana: string; // せい（ふりがな）
   firstNameKana: string; // めい（ふりがな）
+  email: string; // メールアドレス（任意）
   photoDataUrl: string | null; // Square cropped JPEG Data URL
   groupIds: string[]; // Affiliation group IDs (multiple allowed)
   memo: string;

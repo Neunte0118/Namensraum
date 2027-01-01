@@ -14,6 +14,7 @@ import {
   Sun,
   ChevronDown,
   ChevronRight,
+  FileText,
 } from 'lucide-react';
 import type { FilterKey, GroupItem } from '../types/namensraum';
 import { flattenGroupTree, wouldCreateCycle } from '../utils/groupTree';
@@ -24,8 +25,10 @@ interface SidebarProps {
   groupCounts: Map<string, number>;
   totalCount: number;
   ungroupedCount: number;
+  activeSection: 'directory' | 'editor';
   activeFilter: FilterKey;
   onSelectFilter: (filter: FilterKey) => void;
+  onSelectEditor: () => void;
   onCreateGroup: (name: string, parentId: string | null) => void;
   onUpdateGroup: (id: string, name: string, parentId: string | null) => void;
   onDeleteGroup: (group: GroupItem) => void;
@@ -43,8 +46,10 @@ export function Sidebar({
   groupCounts,
   totalCount,
   ungroupedCount,
+  activeSection,
   activeFilter,
   onSelectFilter,
+  onSelectEditor,
   onCreateGroup,
   onUpdateGroup,
   onDeleteGroup,
@@ -227,7 +232,7 @@ export function Sidebar({
             type="button"
             onClick={() => selectAndClose('all')}
             className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-[13px] transition-colors ${
-              activeFilter === 'all'
+              activeSection === 'directory' && activeFilter === 'all'
                 ? 'bg-[#705E97]/14 dark:bg-[#705E97]/24 text-[#4B3B6E] dark:text-[#DFD5F5] font-medium'
                 : 'text-[#4D4858] dark:text-[#B4AEC2] hover:bg-[#E9E6F0] dark:hover:bg-[#1E1C26]'
             }`}
@@ -243,7 +248,7 @@ export function Sidebar({
             type="button"
             onClick={() => selectAndClose('ungrouped')}
             className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-[13px] transition-colors ${
-              activeFilter === 'ungrouped'
+              activeSection === 'directory' && activeFilter === 'ungrouped'
                 ? 'bg-[#705E97]/14 dark:bg-[#705E97]/24 text-[#4B3B6E] dark:text-[#DFD5F5] font-medium'
                 : 'text-[#4D4858] dark:text-[#B4AEC2] hover:bg-[#E9E6F0] dark:hover:bg-[#1E1C26]'
             }`}
@@ -253,6 +258,24 @@ export function Sidebar({
               <span className="truncate">所属なし</span>
             </span>
             <span className="font-mono text-[11px] tabular-nums opacity-70">{ungroupedCount}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              onSelectEditor();
+              onCloseMobile();
+            }}
+            className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-[13px] transition-colors ${
+              activeSection === 'editor'
+                ? 'bg-[#705E97]/14 dark:bg-[#705E97]/24 text-[#4B3B6E] dark:text-[#DFD5F5] font-medium'
+                : 'text-[#4D4858] dark:text-[#B4AEC2] hover:bg-[#E9E6F0] dark:hover:bg-[#1E1C26]'
+            }`}
+          >
+            <span className="flex items-center gap-2.5 min-w-0">
+              <FileText className="w-4 h-4 shrink-0 opacity-80" />
+              <span className="truncate">テキスト置換</span>
+            </span>
           </button>
         </nav>
 
@@ -277,7 +300,7 @@ export function Sidebar({
             {visibleNodes.map((node) => {
               const { group, depth, hasChildren } = node;
               const isEditing = editingGroupId === group.id;
-              const isActive = activeFilter === group.id;
+              const isActive = activeSection === 'directory' && activeFilter === group.id;
               const isCollapsed = collapsedIds.has(group.id);
               const count = groupCounts.get(group.id) ?? 0;
               const indentClass = INDENT_CLASSES[Math.min(depth, INDENT_CLASSES.length - 1)];
