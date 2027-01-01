@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: ['main']
+    branches: ['main', 'master']
   workflow_dispatch:
 
 permissions:
@@ -27,11 +27,7 @@ jobs:
           node-version: '22'
 
       - name: Install dependencies
-        run: npm install
-
-      - name: Setup Pages
-        id: pages
-        uses: actions/configure-pages@v5
+        run: npm install --legacy-peer-deps
 
       - name: Compute base path
         id: base_path
@@ -49,6 +45,11 @@ jobs:
         env:
           VITE_BASE_PATH: ${{ steps.base_path.outputs.value }}
         run: npm run build
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
