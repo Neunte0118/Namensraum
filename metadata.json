@@ -1,0 +1,6 @@
+{
+  "name": "Namensraum",
+  "description": "氏名を一意の識別子に変換し、顔写真・所属・メモとあわせて管理できるシンプルな氏名データベース。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
